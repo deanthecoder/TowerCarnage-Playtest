@@ -1,0 +1,42 @@
+@font-face {
+  font-family: 'Russo One';
+  src: url(Assets/Fonts/RussoOne.woff2) format('woff2');
+  font-display: swap;
+}
+#out.loading:empty {
+  background: #100d10 url(Assets/Title.png) center 36% / cover;
+  position: fixed;
+  inset: 0;
+  color: #fff0cd;
+  font-family: 'Russo One', sans-serif;
+  text-align: center;
+  user-select: none;
+  --size: min(66vw, 99dvh);
+  --center: 14.7dvh;
+}
+#out.loading:empty::before {
+  content: '';
+  position: absolute;
+  top: var(--center);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--size);
+  aspect-ratio: 3;
+  background: url(Assets/Logo.png) center / contain no-repeat;
+}
+#out.loading:empty::after {
+  content: 'Lighting the furnaces…';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 85%;
+  font-size: clamp(16px, 2.6dvh, 28px);
+  text-shadow: 0 2px 3px black;
+}
+@media (orientation: portrait) {
+  #out.loading:empty {
+    --size: 93vw;
+    --center: 29dvh;
+    background-image: linear-gradient(#08050d67, #08050d67), url(Assets/Title.png);
+  }
+}
