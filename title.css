@@ -3,10 +3,8 @@
   src: url(Assets/Fonts/RussoOne.woff2) format('woff2');
   font-display: swap;
 }
-#out.loading:empty {
+#splash {
   background: #100d10 url(Assets/Title.png) center 36% / cover;
-  position: fixed;
-  inset: 0;
   color: #fff0cd;
   font-family: 'Russo One', sans-serif;
   text-align: center;
@@ -14,7 +12,7 @@
   --size: min(66vw, 99dvh);
   --center: 14.7dvh;
 }
-#out.loading:empty::before {
+#splash::before {
   content: '';
   position: absolute;
   top: var(--center);
@@ -24,17 +22,54 @@
   aspect-ratio: 3;
   background: url(Assets/Logo.png) center / contain no-repeat;
 }
-#out.loading:empty::after {
-  content: 'Lighting the furnaces…';
+#loading {
   position: absolute;
-  left: 0;
-  width: 100%;
-  top: 85%;
+  left: 50%;
+  top: 86%;
+  transform: translate(-50%, -50%);
+  width: min(85%, clamp(250px, 36vw, 380px));
   font-size: clamp(16px, 2.6dvh, 28px);
   text-shadow: 0 2px 3px black;
 }
+#track {
+  margin-top: .55em;
+  padding: 2px;
+  background: #160c08;
+  border: 1px solid #a77a45;
+  box-shadow: 0 2px 6px #000a;
+  transform: skewX(-18deg);
+}
+#track div {
+  height: clamp(5px, .8dvh, 9px);
+  background: linear-gradient(90deg, #bc3511, #ff8324 65%, #ffdc75);
+  width: var(--progress, 0%);
+  transition: width .2s ease-out;
+}
+#track div::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(100deg, transparent 35%, #fff1aeaa 50%, transparent 65%) 100% 0 / 300% 100%;
+  animation: gleam 1.8s linear infinite;
+}
+@keyframes gleam { to { background-position: 0 0; } }
+/* Retire the animated layer completely when Avalonia takes over. */
+#out:not(:empty) + #splash:not(.failed) { display: none; }
+#retry {
+  margin-top: .5em;
+  padding: .5em 1.8em;
+  border: 0;
+  background: #ffbc4a;
+  color: #281501;
+  font: inherit;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  #track div::after { animation: none; }
+  #track div { transition: none; }
+}
 @media (orientation: portrait) {
-  #out.loading:empty {
+  #splash {
     --size: 93vw;
     --center: 29dvh;
     background-image: linear-gradient(#08050d67, #08050d67), url(Assets/Title.png);

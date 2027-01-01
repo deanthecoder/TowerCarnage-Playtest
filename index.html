@@ -2,19 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="Assets/Icon.png">
   <link rel="apple-touch-icon" href="Assets/Icon.png">
   <title>Tower Carnage</title>
   <link rel="stylesheet" href="title.css">
-  <style>body { margin:0; overflow:hidden; background:#100d10 } #out { width:100vw; height:100dvh }</style>
+  <style>
+    body { margin: 0; overflow: hidden; background: #100d10; }
+    /* Size Avalonia's canvas and its touch coordinates together, including after rotation. */
+    #out, #splash {
+      position: fixed;
+      inset: 0;
+      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+  </style>
 </head>
 <body>
-  <div id="out" class="loading"></div>
+  <div id="out"></div>
+  <div id="splash">
+    <div id="loading">
+      <span id="message" role="status">Lighting the furnaces…</span>
+      <div id="track" role="progressbar" aria-label="Loading Tower Carnage"><div></div></div>
+      <button id="retry" hidden>Retry</button>
+    </div>
+  </div>
   <script type="module">
-    import { dotnet } from './_framework/dotnet.js';
-    const runtime = await dotnet.create();
-    await runtime.runMain(runtime.getConfig().mainAssemblyName, [document.baseURI]);
+    const track = document.getElementById('track');
+    let progress = 0;
+    function advance(value) {
+      // The runtime can discover more files while downloading the first batch.
+      progress = Math.max(progress, value);
+      track.setAttribute('aria-valuenow', Math.floor(progress));
+      track.style.setProperty('--progress', progress + '%');
+    }
+
+    try {
+      const { dotnet } = await import('./_framework/dotnet.js');
+      const runtime = await dotnet.withModuleConfig({
+        onDownloadResourceProgress: (done, total) => advance(20 * done / Math.max(done, total, 1))
+      }).create();
+      advance(20);
+      runtime.setModuleImports('loading', { advance });
+      const exitCode = await runtime.runMain(runtime.getConfig().mainAssemblyName, [document.baseURI]);
+      if (exitCode) throw new Error('Startup failed (' + exitCode + ')');
+      advance(100);
+    } catch (error) {
+      console.error(error);
+      document.getElementById('splash').classList.add('failed');
+      document.getElementById('message').textContent = 'Tower Carnage couldn’t load.';
+      track.hidden = true;
+      const retry = document.getElementById('retry');
+      retry.onclick = () => location.reload();
+      retry.hidden = false;
+    }
   </script>
 </body>
 </html>
